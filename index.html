@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joudy — A Journey Beyond the Stars</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#050505;color:#fff;font-family:'Cormorant Garamond',Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+section{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 1.4s}
+section.on{opacity:1;visibility:visible}
+h1,h2{font-weight:400;text-shadow:0 0 18px #A855F7}
+h1{font-size:clamp(22px,6vw,34px);max-width:560px;font-style:italic;animation:breathe 5s infinite}
+h2{font-size:clamp(20px,6vw,32px);letter-spacing:.12em}
+@keyframes breathe{50%{opacity:.25}}
+input,button{font:inherit;font-size:18px;color:#fff;border:1px solid #A855F7;border-radius:40px;background:#24103399;padding:12px 24px;text-align:center}
+input{width:min(280px,85vw)}
+button{cursor:pointer;box-shadow:0 0 18px #A855F766}
+#err{color:#C084FC;min-height:24px}
+#label{position:fixed;bottom:14%;width:100%;text-align:center;font-size:30px;letter-spacing:.2em;text-shadow:0 0 16px #A855F7;transition:opacity .6s}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#fff,#C084FC 20%,#A855F755 45%,transparent 70%);opacity:0;transform:scale(.1);transition:opacity 1.2s,transform 1.4s ease-out}
+#flash.go{opacity:1;transform:scale(2.5)}
+#env{position:relative;width:min(300px,80vw);height:190px;cursor:pointer;background:#170b22;border:1px solid #A855F7;box-shadow:0 20px 60px #000,0 0 40px #A855F755;padding:0;border-radius:6px}
+#env i,#env b,#env s,#env em{position:absolute;display:block}
+#flap{inset:0 0 auto;height:110px;background:#2e1542;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s;z-index:3}
+#front{inset:0;background:#241033;clip-path:polygon(0 25%,50% 70%,100% 25%,100% 100%,0 100%);z-index:2}
+#paper{left:8%;right:8%;top:10px;height:165px;background:#f6f0fb;z-index:1;transition:transform 1.2s .8s}
+#seal{left:calc(50% - 24px);top:84px;width:48px;height:48px;border-radius:50%;background:radial-gradient(#C084FC,#6b21a8);box-shadow:0 0 24px #A855F7;z-index:4;transition:opacity .4s;font-style:normal;line-height:48px;font-size:22px}
+#env.open #flap{transform:rotateX(180deg);z-index:0}
+#env.open #paper{transform:translateY(-130px)}
+#env.open #seal{opacity:0}
+#read{justify-content:flex-start;overflow-y:auto;padding:30px 14px 100px}
+#letter{direction:rtl;text-align:right;width:100%;max-width:620px;background:linear-gradient(#fbf7ff,#eee3f8);color:#241033;font:21px/2.2 'Amiri',serif;padding:34px 24px;border-radius:6px;box-shadow:0 0 60px #A855F766}
+#letter p{margin-bottom:22px;opacity:0;transform:translateY(8px);transition:opacity 2s,transform 2s}
+#letter p.on{opacity:1;transform:none}
+#music{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;font-size:15px;padding:9px 16px}
+small{position:fixed;bottom:22px;left:18px;color:#C084FC;font-size:14px}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="login" class="on">
+  <h1>Somewhere in this universe, a beautiful story is waiting for you.</h1>
+  <input id="key" type="password" placeholder="Your secret key" aria-label="Secret key" autocomplete="off">
+  <button id="begin">BEGIN</button>
+  <p id="err" role="alert"></p>
+  <small>Made for Joudy by Youssef<br>Want a website like this? WhatsApp<br><bdi dir="ltr" style="user-select:all;cursor:pointer;text-decoration:underline" onclick="const e=this;navigator.clipboard?.writeText('@Scream1').then(()=>{e.textContent='Copied';setTimeout(()=>e.textContent='@Scream1',1500)}).catch(()=>{})">@Scream1</bdi></small>
+</section>
+
+<section id="space"><div id="label"></div></section>
+
+<section id="mail">
+  <h2>A LITTLE MESSAGE FOR YOU</h2>
+  <div style="height:90px"></div>
+  <button id="env" aria-label="Open the envelope"><i id="paper"></i><i id="front"></i><i id="flap"></i><em id="seal">♥</em></button>
+  <p>Tap the envelope to discover what's inside.</p>
+</section>
+
+<section id="read">
+<article id="letter" lang="ar">
+<p>أكتر حاجة وجعتني زمان إني كنت فاكر إن الحب مجرد كلام حلو بيتقال وقت الروقان، لحد ما عرفتك وفهمت إن الحب هو إنك تلاقي بني آدم بيحطك في أولوياته من غير ما تطلب، وبيحافظ عليك حتى في أكتر أوقاتك لخبطة.</p>
+<p>أنا مش بحبك عشان إنتِ كاملة؛ أنا بحبك عشان وسط كل عيوب الدنيا، طريقتك في الاهتمام، وخوفك عليّا، وصوتك اللي بيهدّي أي عاصفة جوايا بيخلوني أحس إن ربنا طبطب عليّا بوجودك. فيه تفاصيل بينّا محدش هيفهم قيمتها غيرنا، ولما بفتكرها ببقى عايز أقولك شكراً إنك ما مشيتيش، وشكراً إنك فضلتِ إنتِ.</p>
+<p>لو الدنيا كلها اتقلبت عليّا في لحظة، فكرة إن فيه حد شايفني بصدق ومستعد يقف في ضهري كفاية تخليني أكمّل. ربنا يحفظك ليا، ويكتبلي أفرح بيكِ دايماً زي ما بتفرحيني من غير ما تحسي.</p>
+</article>
+</section>
+
+<div id="flash"></div>
+<button id="music" aria-pressed="false">♪ Play music</button>
+<audio id="song" src="love.mp3" loop preload="auto"></audio>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),x=cv.getContext('2d'),song=$('song'),mb=$('music');
+let W,H,start=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();onresize=size;
+
+const stars=Array.from({length:180},()=>[Math.random(),Math.random(),Math.random()*1.5+.3,Math.random()*6]);
+const P=s=>s.split(' ').map(p=>p.split(',').map(Number));
+const dense=a=>a.flatMap((p,i)=>{const q=a[(i+1)%a.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/2)||1;return Array.from({length:n},(_,k)=>[p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])});
+const land=[
+'-17,15 -17,21 -13,28 -10,32 -6,36 3,37 10,37 11,34 15,32 20,31 22,33 25,31.6 29,30.9 30,31.3 31,31.6 32.3,31.2 32.6,30 33.8,27 35.5,24 37,21 39,16 43,12 51,12 49,6 41,-2 39,-7 41,-15 35,-23 32,-29 26,-34 18,-34 12,-18 13,-9 9,-1 9,4 4,6 -8,4 -13,9',
+'-9,37 -9,43 -1,44 -5,48 5,53 8,57 5,62 15,69 28,71 40,67 70,73 105,77 140,73 180,68 163,60 156,51 142,54 135,44 127,35 122,39 121,31 110,20 106,9 100,13 103,1 98,8 90,22 80,8 73,18 66,25 57,25 48,30 56,24 60,22 52,16 43,12.6 39,21 34.9,29.5 34.4,28 32.6,30 32.3,31.2 34.2,31.3 36,36 30,36 26,39 29,41 23,40 22,36 19,42 13,45 18,40 16,38 10,44 3,43 -5,36',
+'-168,66 -125,72 -80,73 -60,52 -75,35 -81,25 -97,28 -87,15 -79,9 -105,20 -124,40 -135,58 -165,55',
+'-79,9 -60,10 -35,-6 -48,-28 -68,-55 -74,-45 -70,-18 -81,-5',
+'114,-22 130,-12 142,-11 153,-28 140,-38 115,-34'
+].map(s=>dense(P(s)));
+const egypt=dense(P('25,22 25,31.6 27,31.2 29,30.9 30,31.3 30.9,31.6 31.8,31.5 32.3,31.2 34.2,31.3 34.9,29.5 34.4,28 33.6,28.2 32.6,29.9 32.4,29.6 33.8,27 35.6,23.9 36.9,22'));
+const nile=['32.9,22 32.9,24 32.6,25.7 32.7,26.2 31.2,27.2 30.8,28.1 31.1,29.1 31.25,30.1','31.25,30.1 31.2,30.6 31.38,31.04 31.8,31.45','31.25,30.1 30.8,30.6 30.4,31.45'].map(P);
+
+const rad=Math.PI/180,ease=t=>t<0?0:t>1?1:t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+let lon0,lat0,R,cx,cy;
+function proj([lo,la]){const f=la*rad,f0=lat0*rad,l=(lo-lon0)*rad;
+ let px=Math.cos(f)*Math.sin(l),py=Math.cos(f0)*Math.sin(f)-Math.sin(f0)*Math.cos(f)*Math.cos(l);
+ if(Math.sin(f0)*Math.sin(f)+Math.cos(f0)*Math.cos(f)*Math.cos(l)<0){const m=Math.hypot(px,py)||1;px/=m;py/=m}
+ return[cx+R*px,cy-R*py]}
+function path(a,close){x.beginPath();a.forEach((p,i)=>x[i?'lineTo':'moveTo'](...proj(p)));if(close)x.closePath()}
+function circle(a,b,r){x.beginPath();x.arc(a,b,r,0,7)}
+
+function globe(t){
+ const a=ease((t-2)/3.5),b=ease((t-6)/3);
+ lon0=mix(mix(-15+t*6,30,a),31.38,b);lat0=mix(mix(10,27,a),31.04,b);
+ const base=Math.min(W,H)*.36;
+ R=base*Math.pow(5,a)*Math.pow(3.6,b);cx=W/2;cy=H*.46;
+ x.shadowColor='#4da6ff';x.shadowBlur=40;
+ let g=x.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);
+ g.addColorStop(0,'#2472b8');g.addColorStop(1,'#061a38');
+ x.fillStyle=g;circle(cx,cy,R);x.fill();x.shadowBlur=0;
+ x.save();circle(cx,cy,R);x.clip();
+ x.fillStyle='#3f7d55';land.forEach(p=>{path(p,true);x.fill()});
+ if(t>3){x.globalAlpha=ease(t-3);path(egypt,true);x.fillStyle='#A855F777';x.fill();
+  x.strokeStyle='#C084FC';x.lineWidth=2;x.shadowColor='#A855F7';x.shadowBlur=14;x.stroke();x.shadowBlur=0;
+  x.strokeStyle='#7fd0ff';nile.forEach(n=>{path(n);x.stroke()});x.globalAlpha=1}
+ g=x.createRadialGradient(cx-R*.4,cy-R*.4,R*.2,cx,cy,R);
+ g.addColorStop(.4,'#0000');g.addColorStop(1,'#000c');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.restore();
+ if(t>7){const[px,py]=proj([31.38,31.04]),r=6+(t*14%18);x.strokeStyle=x.fillStyle='#fff';
+  circle(px,py,5);x.fill();circle(px,py,r);x.stroke()}
+}
+
+function frame(now){
+ x.clearRect(0,0,W,H);
+ stars.forEach(([a,b,r,p])=>{x.globalAlpha=.4+.4*Math.sin(now/900+p);x.fillStyle=r>1.4?'#C084FC':'#fff';circle(a*W,(b*H+now*r/400)%H,r);x.fill()});
+ x.globalAlpha=1;
+ if(start){const t=(now-start)/1000;globe(t);
+  $('label').textContent=t>7?'EGYPT → MANSOURA':t>4?'EGYPT':'';
+  if(t>10&&!$('flash').className)$('flash').className='go';
+  if(t>11.3){start=0;show('mail');$('flash').className='done'}}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+function begin(){
+ if($('key').value.trim().toUpperCase()!=='Y&2027'){$('err').textContent='That key doesn’t open this universe. Try again.';return}
+ $('key').blur();$('begin').disabled=true;show('space');start=performance.now()}
+$('begin').onclick=begin;
+$('key').onkeydown=e=>{if(e.key==='Enter')begin()};
+
+function label(){const p=!song.paused;mb.textContent=p?'❚❚ Pause music':'♪ Play music';mb.setAttribute('aria-pressed',p)}
+const play=()=>song.play().catch(()=>{mb.textContent='♪ Music unavailable'});
+song.onplay=song.onpause=label;
+mb.onclick=()=>song.paused?play():song.pause();
+
+$('env').onclick=function(){
+ this.disabled=true;this.classList.add('open');play();
+ setTimeout(()=>{show('read');document.querySelectorAll('#letter p').forEach((p,i)=>setTimeout(()=>p.classList.add('on'),1000+i*3500))},2600)};
+</script>
+</body>
+</html>
